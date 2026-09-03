@@ -15,7 +15,7 @@ const KEYS = {
   trash: 'wmd-trash',
   ui: 'wmd-ui',
 }
-const SETTINGS_VERSION = 10
+const SETTINGS_VERSION = 11
 const SAVE_DELAY = 250
 const PREVIEW_MODES = new Set(['full', 'mobile', 'desktop'])
 
@@ -88,6 +88,9 @@ function loadSettings() {
     favoriteThemes: [],
     custom: {},
     imageHost: { provider: '', config: {}, always: 'off' },
+    accountName: 'Simon 技术栈',
+    authorName: '作者',
+    headerTag: 'Simon · 技术栈',
     v: SETTINGS_VERSION,
   }
   const saved = load(KEYS.settings, null)
@@ -95,6 +98,9 @@ function loadSettings() {
 
   const savedVersion = Number(saved.v) || 0
   const settings = Object.assign({}, defaults, saved, { v: SETTINGS_VERSION })
+  if (!settings.accountName) settings.accountName = 'Simon 技术栈'
+  if (!settings.authorName) settings.authorName = '作者'
+  if (settings.headerTag === undefined) settings.headerTag = 'Simon · 技术栈'
   if (savedVersion < 2) {
     settings.editorPct = 50
   }

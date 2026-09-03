@@ -86,8 +86,8 @@
                     <div class="wechat-chrome" :data-device="activePreviewMode.value">
                       <div class="wc-title">{{ documentTitle }}</div>
                       <div class="wc-meta">
-                        <span class="wc-account">字间排版</span>
-                        <span class="wc-author">作者</span>
+                        <span class="wc-account" :title="`公众号：${store.settings.accountName || 'Simon 技术栈'}`">{{ store.settings.accountName || 'Simon 技术栈' }}</span>
+                        <span class="wc-author" :title="`作者：${store.settings.authorName || '作者'}`">{{ store.settings.authorName || '作者' }}</span>
                         <time>{{ todayText }}</time>
                       </div>
                       <div
@@ -193,6 +193,7 @@ const html = computed(() => {
     accent: store.settings.accentByTheme?.[renderTheme.value.id] || null,
     slotColors: store.settings.accentSlotsByTheme?.[renderTheme.value.id] || null,
     custom: (store.settings.custom || {})[renderTheme.value.id],
+    headerTag: store.settings.headerTag,
   })
 })
 const charCount = computed(() => countChars(store.md))

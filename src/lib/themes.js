@@ -375,8 +375,12 @@ export const themes = [
     previewFade: '#ffffff',
     codeTheme: 'light',
     codeChrome: 'plain',
-    styles: () => ({
-      h1WrapOpen: `<span style="display:block;font-size:0.42em;font-weight:400;color:#bbbbbb;letter-spacing:0.35em;margin-bottom:2em;">MOBAI · 墨白</span>`,
+    styles: (p, fs, font, opts = {}) => {
+      const tag = opts?.headerTag !== undefined ? opts.headerTag : 'Simon · 技术栈'
+      return {
+        h1WrapOpen: tag
+          ? `<span style="display:block;font-size:0.42em;font-weight:400;color:#bbbbbb;letter-spacing:0.35em;margin-bottom:2em;">${tag}</span>`
+          : '',
       h1: `font-size:1.55em;font-weight:700;text-align:center;color:#111111;margin:1em 8px 0.6em;line-height:1.5;letter-spacing:0.04em;`,
       h2: `font-size:1.19em;font-weight:700;color:#111111;margin:2.2em 8px 1em;padding-bottom:0.6em;border-bottom:1px solid #eeeeee;line-height:1.5;`,
       h3: `font-size:1.05em;font-weight:700;color:#111111;margin:1.8em 8px 0.7em;line-height:1.5;`,
@@ -391,7 +395,8 @@ export const themes = [
       hr: `border:none;border-top:1px solid #dddddd;margin:2.6em auto;width:32px;`,
       code: `font-family:Menlo,Consolas,'Courier New',monospace;font-size:0.86em;background-color:#f4f4f5;color:#111111;padding:2px 6px;border-radius:4px;`,
       th: `border:1px solid #e4e4e7;padding:8px 12px;background-color:#f4f4f5;font-weight:600;text-align:left;`,
-    }),
+    }
+  },
   },
   {
     id: 'klein',
@@ -1118,7 +1123,7 @@ export function buildStyles(theme, opts = {}) {
   const fs = opts.fontSize || 16
   const fontKey = opts.fontFamily && opts.fontFamily !== 'theme' ? opts.fontFamily : theme.font || 'sans'
   const font = FONT_STACKS[fontKey] || FONT_STACKS.sans
-  const themed = Object.assign(baseStyles(p, fs, font), theme.styles(p, fs, font))
+  const themed = Object.assign(baseStyles(p, fs, font), theme.styles(p, fs, font, opts))
 
   // 强调色联动：主色整体替换 + 辅助色按表换算；用户自定义样式在其后合并，不受影响
   const replacements = []

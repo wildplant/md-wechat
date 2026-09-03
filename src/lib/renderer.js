@@ -944,6 +944,7 @@ export function renderMarkdown(src, theme, opts = {}) {
     normalizeGalleryRatio(opts.galleryRatio),
     opts.linkFootnotes ? 1 : 0,
     JSON.stringify(opts.custom || {}),
+    typeof opts.headerTag === 'string' ? `tag:${opts.headerTag}` : 'default',
   ].join('|')
   let entry = cache.get(key)
   if (entry) {

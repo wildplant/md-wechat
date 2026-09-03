@@ -21,6 +21,43 @@
       </div>
 
       <div class="s-row">
+        <div class="s-label">公众号名称</div>
+        <input
+          v-model="store.settings.accountName"
+          class="s-select-input"
+          type="text"
+          placeholder="Simon 技术栈"
+          aria-label="公众号名称"
+        />
+        <div class="s-hint">预览顶部模拟显示的公众号名称</div>
+      </div>
+
+      <div class="s-row">
+        <div class="s-label">作者名称</div>
+        <input
+          v-model="store.settings.authorName"
+          class="s-select-input"
+          type="text"
+          placeholder="作者"
+          aria-label="作者名称"
+        />
+      </div>
+
+      <div class="s-row">
+        <div class="s-label">刊头 / 栏目名</div>
+        <input
+          v-model="store.settings.headerTag"
+          class="s-select-input"
+          type="text"
+          placeholder="Simon · 技术栈"
+          aria-label="刊头或栏目名"
+        />
+        <div class="s-hint">用于「墨白」等主题大标题上方的副标题，复制时一并带走，留空则不显示</div>
+      </div>
+
+      <div class="s-divider"></div>
+
+      <div class="s-row">
         <div class="s-label">正文字体</div>
         <select v-model="store.settings.fontFamily" class="s-select-input" aria-label="正文字体">
           <option v-for="f in fontOptions" :key="f.id" :value="f.id">{{ f.name }}</option>

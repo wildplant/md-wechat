@@ -427,3 +427,18 @@ test('stripPreviewMeta 保留文章主体只剥离预览标记', () => {
   assert.match(out, /https:\/\/example\.com\/x\.jpg/)
   assert.match(out, /https:\/\/example\.com\/y\.jpg/)
 })
+
+test('墨白主题默认使用 Simon · 技术栈 作为刊头副标题，并支持 headerTag 自定义与清空', () => {
+  const mobaiTheme = themes.find((t) => t.id === 'mobai')
+  assert.ok(mobaiTheme)
+  const defaultHtml = renderMarkdown('# 标题', mobaiTheme, {})
+  assert.match(defaultHtml, />Simon · 技术栈<\/span>/)
+
+  const customHtml = renderMarkdown('# 标题', mobaiTheme, { headerTag: '我的专栏' })
+  assert.match(customHtml, />我的专栏<\/span>/)
+  assert.doesNotMatch(customHtml, /Simon · 技术栈/)
+
+  const emptyHtml = renderMarkdown('# 标题', mobaiTheme, { headerTag: '' })
+  assert.doesNotMatch(emptyHtml, /Simon · 技术栈/)
+  assert.doesNotMatch(emptyHtml, />我的专栏<\/span>/)
+})
