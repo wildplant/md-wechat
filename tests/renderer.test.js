@@ -442,3 +442,27 @@ test('墨白主题默认使用 Simon · 技术栈 作为刊头副标题，并支
   assert.doesNotMatch(emptyHtml, /Simon · 技术栈/)
   assert.doesNotMatch(emptyHtml, />我的专栏<\/span>/)
 })
+
+test('表格中的 <br> 正确渲染为换行标签且行内代码不被误转', () => {
+  const source = `| 表头1<br>第二行 | 表头2 |
+| :--- | ---: |
+| 第一行<br>第二行<br/>第三行<br />第四行<BR>第五行 | **粗体**<br>*斜体*<br>[链接](https://example.com) |
+| \`<br>\` 与 \`<br/>\` | 正常文本 |`
+
+  const html = renderMarkdown(source, themes[0], {})
+
+  // 表头和单元格内的 <br> / <br/> / <br /> / <BR> 应正确转为真正的 <br> 标签
+  assert.match(html, /<th[^>]*>表头1<br>第二行<\/th>/)
+  assert.match(html, /第一行<br>第二行<br>第三行<br>第四行<br>第五行/)
+  assert.match(html, /<strong[^>]*>粗体<\/strong><br><em[^>]*>斜体<\/em><br><a[^>]*href="https:\/\/example\.com"[^>]*>链接<\/a>/)
+
+  // 行内代码中的 `<br>` 仍应作为代码文本转义显示，不应被转换为换行标签
+  assert.match(html, /<code[^>]*>&lt;br&gt;<\/code>/)
+  assert.match(html, /<code[^>]*>&lt;br\/&gt;<\/code>/)
+
+  // 表格单元格不应残留未转换的 &lt;br&gt;
+  const plainTd = html.match(/<td[^>]*>第一行[\s\S]*?<\/td>/)
+  assert.ok(plainTd)
+  assert.doesNotMatch(plainTd[0], /&lt;br&gt;|&lt;br\/&gt;|&lt;br \/&gt;|&lt;BR&gt;/)
+})
+

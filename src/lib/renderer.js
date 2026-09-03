@@ -570,6 +570,38 @@ function createMd(theme, opts) {
     }
   })
 
+  // ---- 表格单元格换行：支持 <br> / <br/> / <br /> ----
+  // Markdown 表格单行成行，无法直接物理换行，普遍采用 <br> 在单元格内折行。
+  // 在 html: false 模式下 markdown-it 会将 <br> 转义为纯文本 &lt;br&gt;，导致渲染后仍显示为 <br>。
+  // 此处在表格内将 text 中的 <br> 标签识别并转为 html_inline 换行标记，安全且忠于作者意图。
+  const BR_SPLIT_REGEX = /(<br\s*\/?>)/i
+  const BR_TEST_REGEX = /^<br\s*\/?>$/i
+  md.core.ruler.push('table_br', (state) => {
+    let inTable = false
+    for (const token of state.tokens) {
+      if (token.type === 'table_open') inTable = true
+      else if (token.type === 'table_close') inTable = false
+      else if (inTable && token.type === 'inline' && token.children?.length) {
+        token.children = token.children.flatMap((child) => {
+          if (child.type !== 'text' || !BR_SPLIT_REGEX.test(child.content)) return child
+          return child.content
+            .split(BR_SPLIT_REGEX)
+            .filter(Boolean)
+            .map((part) => {
+              if (BR_TEST_REGEX.test(part)) {
+                const br = new state.Token('html_inline', '', 0)
+                br.content = '<br>'
+                return br
+              }
+              const t = new state.Token('text', '', 0)
+              t.content = part
+              return t
+            })
+        })
+      }
+    }
+  })
+
   // 为段落记录真实的块级祖先。不能靠“向前找到最近的 open token”猜测，
   // 因为子列表 / 子引用关闭后，段落仍可能属于外层列表项或引用。
   md.core.ruler.push('block_context', (state) => {
